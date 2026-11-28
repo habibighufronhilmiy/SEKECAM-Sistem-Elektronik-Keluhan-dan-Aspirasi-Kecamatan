@@ -1,58 +1,218 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SEKECAM (SIPEKA) — Sistem Elektronik Keluhan dan Aspirasi Kecamatan
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web untuk menampung, memverifikasi, dan menindaklanjuti pengaduan, keluhan, serta aspirasi masyarakat tingkat kecamatan. Masyarakat mengirim laporan, petugas menangani, admin mengelola dan memantau laporan.
 
-## About Laravel
+![PHP](https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white)
+![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Pest](https://img.shields.io/badge/Pest-4-FF6B6B)
+![AI](https://img.shields.io/badge/AI-Groq-F55036)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Publik (tanpa login)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Landing page informasi layanan
+- Lacak status pengaduan dengan kode unik
+- Lihat pengumuman, hasil voting, FAQ, dan halaman tentang
 
-## Learning Laravel
+### Masyarakat
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- Registrasi, login, login Google, dan reset password via email
+- Buat, lihat, edit, dan kirim pengaduan (draft) dengan upload foto
+- Pantau riwayat status dan tanggapan petugas
+- Tambahkan tanggapan sendiri pada pengaduan
+- Rating layanan setelah pengaduan selesai
+- Unduh pengaduan dalam PDF
+- Voting, notifikasi in-app, dan kritik & saran
+- Kelola profil dan ganti password
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Petugas
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- Daftar pengaduan yang ditugaskan
+- Verifikasi, proses, dan selesaikan pengaduan
+- Beri tanggapan dan kelola kritik & saran
+- Buat pengumuman dan voting
 
-## Agentic Development
+### Admin
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- Dashboard statistik per role
+- Manajemen user (CRUD + role) dan kategori pengaduan
+- Lihat semua pengaduan, tugaskan petugas, dan hapus data
+- Laporan pengaduan + export PDF
+- Audit trail aktivitas admin
+- Kelola pengumuman, voting, dan kritik & saran
 
-```bash
-composer require laravel/boost --dev
+### Pendukung
 
-php artisan boost:install
+- Verifikasi teks & foto pengaduan otomatis via Groq API (fallback ke verifikasi manual)
+- Notifikasi email (welcome, pengaduan dibuat, pengumuman) via Brevo
+- Dark mode dan layout responsif
+
+## Integrasi AI
+
+SEKECAM memakai AI untuk memverifikasi pengaduan sebelum diproses petugas:
+
+```
+Pengaduan (teks + foto)
+        │
+        ▼
+GeminiService ──► Groq API
+        │         ├── llama-3.3-70b-versatile  (teks)
+        │         └── llama-4-scout            (teks + foto)
+        ▼
+Status verifikasi + alasan
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+- Teks dan foto diperiksa apakah relevan dengan pengaduan masyarakat.
+- Ada retry dan fallback manual: jika API gagal/kuota habis, pengaduan tetap bisa diverifikasi petugas.
+- API key hanya dibaca dari environment (`GROQ_API_KEY`), tidak pernah ditulis di kode atau repo.
+- Fitur AI otomatis nonaktif jika `GROQ_API_KEY` kosong.
 
-## Contributing
+## Teknologi
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Bagian | Teknologi |
+| --- | --- |
+| Backend | Laravel 13, PHP 8.3 |
+| Database | MySQL 8 (produksi) / SQLite (default & testing) |
+| Frontend | Blade, Tailwind CSS 4, Vite 8, JavaScript vanilla |
+| Auth | Session, role-based (masyarakat/petugas/admin), Google OAuth via Socialite |
+| Email | Brevo API (Symfony Brevo Mailer) |
+| AI verifikasi | Groq API (`llama-3.3-70b-versatile`, `llama-4-scout` untuk foto) |
+| PDF | barryvdh/laravel-dompdf |
+| Testing | Pest 4 + PHPUnit 12 |
+| Deployment | Docker / Railway |
 
-## Code of Conduct
+## Kebutuhan
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- PHP 8.3+ (BCMath, Ctype, Fileinfo, JSON, Mbstring, OpenSSL, PDO, Tokenizer, XML, cURL, GD, Exif, ZIP)
+- Composer 2
+- Node.js 20+ dan npm
+- MySQL 8 (opsional; default SQLite)
 
-## Security Vulnerabilities
+## Instalasi
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+# 1. Dependensi
+composer install
+npm install
 
-## License
+# 2. Environment
+cp .env.example .env
+php artisan key:generate
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# 3. Database — pilih salah satu
+# Opsi A: SQLite (paling cepat)
+touch database/database.sqlite
+
+# Opsi B: MySQL (ubah DB_* di .env)
+# DB_CONNECTION=mysql
+# DB_DATABASE=sekecam
+# DB_USERNAME=root
+# DB_PASSWORD=
+
+# 4. Migrasi, data demo, dan storage
+php artisan migrate --seed
+php artisan storage:link
+
+# 5. Build asset & jalankan
+npm run build
+php artisan serve
+```
+
+Atau jalankan setup dependensi dan build sekaligus:
+
+```bash
+composer setup
+php artisan migrate --seed
+```
+
+Development dengan server, queue, log, dan Vite sekaligus:
+
+```bash
+composer dev
+```
+
+## Akun Demo
+
+Dibuat oleh `php artisan migrate --seed` (password: `password`):
+
+| Role | Email |
+| --- | --- |
+| Admin | `admin@sekecam.test` |
+| Petugas | `petugas1@sekecam.test` |
+| Masyarakat | `masyarakat1@sekecam.test` |
+
+## Environment Penting
+
+```env
+# AI verifikasi pengaduan
+GROQ_API_KEY=
+
+# Email (Brevo)
+MAIL_MAILER=brevo
+MAIL_FROM_ADDRESS=
+BREVO_API_KEY=
+
+# Google OAuth
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REDIRECT_URI=${APP_URL}/auth/google/callback
+```
+
+Jika kunci AI/email kosong, fitur verifikasi otomatis dan pengiriman email tidak aktif; pengaduan tetap bisa diproses manual.
+
+## Struktur Proyek
+
+```
+app/
+├── Http/
+│   ├── Controllers/    # Auth, pengaduan, voting, laporan, dll.
+│   └── Middleware/     # Role & akses
+├── Models/             # Pengaduan, Tanggapan, Voting, Notifikasi, dll.
+├── Services/           # Verifikasi AI (Groq) dan layanan pendukung
+├── Mail/               # Email notifikasi
+└── View/               # Blade component layout
+database/
+├── migrations/         # Skema database
+└── seeders/            # Akun & data demo
+resources/views/        # Blade: landing, dashboard, pengaduan, admin
+routes/web.php          # Seluruh route web
+docs/                   # Laporan teknis (Markdown & PDF)
+docker/                 # Konfigurasi container
+```
+
+## Testing
+
+```bash
+php artisan test
+# atau
+composer test
+```
+
+## Deployment
+
+Repo menyertakan `Dockerfile` dan konfigurasi `docker/` untuk deploy di Railway atau host Docker lain.
+
+1. Set environment produksi (`APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY`, kredensial database, `GROQ_API_KEY`, `BREVO_API_KEY`).
+2. Jalankan migrasi saat deploy: `php artisan migrate --force`.
+3. Jalankan `php artisan storage:link` dan `php artisan config:cache`.
+4. Arahkan document root ke `public/`.
+
+Catatan: penyimpanan file memakai disk lokal, sehingga pada platform dengan filesystem ephemeral (mis. Railway) upload bisa hilang saat redeploy. Gunakan object storage untuk produksi jangka panjang.
+
+## Keamanan
+
+- `.env` tidak di-commit; repo hanya menyertakan `.env.example` berisi placeholder.
+- API key Groq, Brevo, dan Google hanya dibaca dari environment.
+- Contoh konfigurasi di `docs/` memakai nilai tersamar (`gsk_...`, `xkeysib-...`), bukan kunci asli.
+- Jangan pernah menaruh kunci asli di README, issue, atau screenshot.
+
+## Dokumentasi Tambahan
+
+- [docs/laporan-teknis-sekeam.md](docs/laporan-teknis-sekeam.md) — laporan teknis lengkap
+- [docs/laporan-teknis-sekeam.pdf](docs/laporan-teknis-sekeam.pdf) — versi PDF
+
+## Lisensi
+
+Proyek ini dibuat untuk keperluan pembelajaran dan portofolio.
